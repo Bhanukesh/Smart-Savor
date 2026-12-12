@@ -8,8 +8,14 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Neon's pooled connection (DATABASE_URL, via pgbouncer) is what the running app
+  // queries through. Schema migrations need a direct, unpooled connection instead —
+  // pgbouncer's transaction pooling doesn't support the session-level advisory locks
+  // `prisma migrate` takes. Vercel's Neon integration provisions DATABASE_URL_UNPOOLED
+  // alongside DATABASE_URL automatically; this just tells Prisma which one is for what.
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 enum Severity {
